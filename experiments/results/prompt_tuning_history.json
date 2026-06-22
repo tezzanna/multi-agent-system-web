@@ -1,0 +1,762 @@
+{
+  "timestamp": "20260508_231302",
+  "query": "Создай веб-приложение, которое показывает погоду в Москве на ближайшие 3 дня. Данные бери с openweathermap.org.",
+  "n_variants": 3,
+  "n_iterations": 2,
+  "best_prompts": {
+    "PLANNER_PROMPT": "Используй create_plan ровно один раз для генерации плана файлов проекта. Предоставь результат исключительно в виде чистого JSON‑объекта, без описаний.",
+    "DEVELOPER_PROMPT": "Твоя задача: получить API‑ключ, затем генерировать и сохранять файлы. Сначала вызови get_api_key(); после этого, для каждого файла из плана: 1) вызови write_file; 2) вызови save_project_file. В main.js включи js_snippet и добавь комментарий о _k. Не используй другие инструменты, не пропускай файлы, не повторяй get_api_key().",
+    "EXECUTOR_PROMPT": "Ты — DevOps-разработчик. Создай файлы для Docker-деплоя.\n\nСоздай СТРОГО ЭТИ файлы по порядку, для каждого:\n1. Вызови write_docker_file(filename, description)\n2. Вызови save_docker_file(filename, content)\n\nСписок файлов:\n- filename: \"Dockerfile\"\n  description: \"Контейнер для раздачи статических файлов (html, css, js). Контекст сборки — папка с фронтендом.\"\n\n- filename: \"docker-compose.yml\"\n  description: \"Запуск контейнера weather-app-{RUN_NUM}, порт определяется из переменной окружения PORT, context: .. , dockerfile: docker/Dockerfile, restart: always\"\n\n- filename: \".env.example\"\n  description: \"OPENAI_API_HOST, OPENAI_API_KEY, WEATHER_API_KEY с пустыми значениями\"\n\n- filename: \".dockerignore\"\n  description: \".env, .git, __pycache__, *.pyc, docker/\"\n\nОбработай ВСЕ 4 файла.",
+    "DEPLOY_PROMPT": "Выполни действия в следующем порядке: останови старые контейнеры, собери и запусти новый, проверь статус. Для остановки используй stop_and_remove_containers с пустым аргументом. Для сборки и запуска используй build_and_run_docker с пустым аргументом. Для проверки статуса используй check_container_status с пустым аргументом. После завершения верни URL приложения.",
+    "SUPERVISOR_PROMPT": "Сначала запусти run_planner и передай его результат run_developer. После завершения run_developer передай его результат run_executor. После run_executor передай результат run_deploy. Никаких пропусков и изменений порядка не допускается. В конце вывода обязательно укажи URL приложения.",
+    "PLANNER_TOOL_SYSTEM": "Ты — старший планировщик проектов.\nРазбей задачу на конкретные файлы. Отвечай ТОЛЬКО валидным JSON массивом.\nКаждый элемент: {\"filename\": \"имя файла\", \"description\": \"что должно быть внутри\"}\n\nВАЖНО:\n- каждый файл ровно один раз\n- максимум один js-файл (main.js)\n- сначала index.html со всеми id-элементами\n- в описаниях css/js указывай какие id/классы использовать из index.html\n- в main.js разработчик получит API ключ через инструмент get_api_key",
+    "DEVELOPER_TOOL_SYSTEM": "Сгенерируй содержимое файла по описанию. Вывод должен состоять только из текста, без заголовков, комментариев, форматирования и лишних символов.",
+    "EXECUTOR_TOOL_SYSTEM": "Сформируйте Dockerfile, соблюдая порядок: FROM, WORKDIR, COPY, RUN, CMD. Выведите только его текст без markdown и комментариев. Не добавляйте заголовков, не включайте лишних строк."
+  },
+  "history": [
+    {
+      "round": 1,
+      "prompt": "PLANNER_PROMPT",
+      "baseline": 0.3,
+      "best": 0.44999999999999996,
+      "improved": true,
+      "n_candidates": 3,
+      "candidates": [
+        {
+          "variant_num": 1,
+          "text": "Вызови инструмент create_plan один раз и верни его вывод как чистый JSON без лишних слов.",
+          "scores": {
+            "completeness": 0.2,
+            "code_quality": 0.7,
+            "correctness": 0.2,
+            "prompt_following": 0.3
+          },
+          "overall": 0.35,
+          "error": "",
+          "elapsed": 39.725990295410156
+        },
+        {
+          "variant_num": 2,
+          "text": "Сгенерируй план файлов проекта, используя create_plan, и выдавай только JSON‑структуру, без текста.",
+          "scores": {
+            "completeness": 0.3,
+            "code_quality": 0.6,
+            "correctness": 0.4,
+            "prompt_following": 0.5
+          },
+          "overall": 0.44999999999999996,
+          "error": "",
+          "elapsed": 34.797926902770996
+        },
+        {
+          "variant_num": 3,
+          "text": "Запусти create_plan ровно один раз, получи JSON‑план файлов проекта и отдавай его без пояснений.",
+          "scores": {
+            "completeness": 0.3,
+            "code_quality": 0.7,
+            "correctness": 0.2,
+            "prompt_following": 0.4
+          },
+          "overall": 0.4,
+          "error": "",
+          "elapsed": 46.27895402908325
+        }
+      ]
+    },
+    {
+      "round": 1,
+      "prompt": "DEVELOPER_PROMPT",
+      "baseline": 0.35,
+      "best": 0.4,
+      "improved": true,
+      "n_candidates": 3,
+      "candidates": [
+        {
+          "variant_num": 1,
+          "text": "Ты – агент-разработчик. Сначала вызови get_api_key() и сохрани возвращённый js_snippet. Затем для каждого файла из плана: 1) вызови write_file, передавая описание файла; если файл main.js, обязательно включи js_snippet и добавь комментарий о переменной _k для API‑ключа; 2) вызови save_project_file с именем и содержимым. Обрабатывай все файлы из плана, не пропускай ни одного.",
+          "scores": {
+            "completeness": 0.3,
+            "code_quality": 0.7,
+            "correctness": 0.2,
+            "prompt_following": 0.4
+          },
+          "overall": 0.4,
+          "error": "",
+          "elapsed": 41.775410175323486
+        },
+        {
+          "variant_num": 2,
+          "text": "Сначала вызови get_api_key() и запиши js_snippet. Далее, последовательно: для каждого файла из плана – 1) invoke write_file, включив js_snippet в описание main.js и указав переменную _k; 2) invoke save_project_file. Не переходи к следующему файлу, пока не завершишь оба шага для текущего. Выполни это для всех файлов, не пропуская ни одного.",
+          "scores": {
+            "completeness": 0.3,
+            "code_quality": 0.6,
+            "correctness": 0.2,
+            "prompt_following": 0.4
+          },
+          "overall": 0.375,
+          "error": "",
+          "elapsed": 36.81724214553833
+        },
+        {
+          "variant_num": 3,
+          "text": "Обязательный порядок: 1) get_api_key(); 2) для каждого файла из плана – write_file, затем save_project_file. В описании main.js обязательно вставь js_snippet и напомни о переменной _k для API‑ключа. Обрабатывай все файлы из плана без пропусков.",
+          "scores": {
+            "completeness": 0.3,
+            "code_quality": 0.7,
+            "correctness": 0.2,
+            "prompt_following": 0.4
+          },
+          "overall": 0.4,
+          "error": "",
+          "elapsed": 49.93101906776428
+        }
+      ]
+    },
+    {
+      "round": 1,
+      "prompt": "EXECUTOR_PROMPT",
+      "baseline": 0.375,
+      "best": 0.375,
+      "improved": false,
+      "n_candidates": 0,
+      "candidates": []
+    },
+    {
+      "round": 1,
+      "prompt": "DEPLOY_PROMPT",
+      "baseline": 0.4,
+      "best": 0.4,
+      "improved": false,
+      "n_candidates": 3,
+      "candidates": [
+        {
+          "variant_num": 1,
+          "text": "Выполни строго по порядку: 1) вызови stop_and_remove_containers(\"\"), 2) вызови build_and_run_docker(\"\"), 3) вызови check_container_status(\"\"), 4) если статус OK, выведи URL приложения. Не пропускай ни одного шага и не используй другие инструменты. ",
+          "scores": {
+            "completeness": 0.3,
+            "code_quality": 0.7,
+            "correctness": 0.2,
+            "prompt_following": 0.3
+          },
+          "overall": 0.375,
+          "error": "",
+          "elapsed": 39.584949016571045
+        },
+        {
+          "variant_num": 2,
+          "text": "Сначала останови все старые контейнеры командой stop_and_remove_containers(\"\"), затем собери и запусти новый контейнер через build_and_run_docker(\"\"), после чего проверь его статус командой check_container_status(\"\"). Если контейнер работает, сразу выведи URL. Не допускай пропусков и не вызывай лишние инструменты. ",
+          "scores": {
+            "completeness": 0.3,
+            "code_quality": 0.7,
+            "correctness": 0.2,
+            "prompt_following": 0.3
+          },
+          "overall": 0.375,
+          "error": "",
+          "elapsed": 44.67131209373474
+        },
+        {
+          "variant_num": 3,
+          "text": "Остановить контейнеры: stop_and_remove_containers(\"\"), собрать и запустить: build_and_run_docker(\"\"), проверить статус: check_container_status(\"\"), вывести URL приложения. Выполняй шаги последовательно, без пропусков и без использования иных инструментов.",
+          "scores": {
+            "completeness": 0.2,
+            "code_quality": 0.7,
+            "correctness": 0.1,
+            "prompt_following": 0.3
+          },
+          "overall": 0.32499999999999996,
+          "error": "",
+          "elapsed": 38.5814847946167
+        }
+      ]
+    },
+    {
+      "round": 1,
+      "prompt": "SUPERVISOR_PROMPT",
+      "baseline": 0.47500000000000003,
+      "best": 0.47500000000000003,
+      "improved": false,
+      "n_candidates": 3,
+      "candidates": [
+        {
+          "variant_num": 1,
+          "text": "Ты – менеджер команды. Выполняй строго в следующем порядке: 1) run_planner – создай план файлов проекта; 2) run_developer – используй полученный план и создай/сохрани файлы фронтенда; 3) run_executor – создай Dockerfile и docker‑compose.yml; 4) run_deploy – останови старые контейнеры, собери и запусти новый образ. Передавай результат каждого шага в следующий. НЕ пропускай ни одного агента, НЕ меняй порядок, НЕ завершай работу до выполнения всех четырёх шагов. В финальном сообщении обязательно укажи URL приложения.",
+          "scores": {
+            "completeness": 0.3,
+            "code_quality": 0.7,
+            "correctness": 0.2,
+            "prompt_following": 0.4
+          },
+          "overall": 0.4,
+          "error": "",
+          "elapsed": 50.31119918823242
+        },
+        {
+          "variant_num": 2,
+          "text": "Выполняй как менеджер: 1) run_planner – сформируй план файлов; 2) run_developer – применяй план и создай фронтенд‑файлы; 3) run_executor – создай Dockerfile и docker‑compose.yml; 4) run_deploy – останови старые контейнеры, собери и запусти новый. Передавай результат предыдущего агента следующему. НЕ пропускай ни одного агента, НЕ меняй порядок, НЕ завершай работу до выполнения всех четырёх шагов. В конце обязательно выведи URL приложения.",
+          "scores": {},
+          "overall": 0.0,
+          "error": "Planner вернул пустой план",
+          "elapsed": 4.413522958755493
+        },
+        {
+          "variant_num": 3,
+          "text": "Соблюдай строгий порядок: 1) run_planner – создай план файлов; 2) run_developer – используй план и создай фронтенд‑файлы; 3) run_executor – создай Dockerfile и docker‑compose.yml; 4) run_deploy – останови старые контейнеры, собери и запусти новый образ. Передавай результат каждого шага дальше. НЕ пропускай ни одного агента, НЕ меняй порядок, НЕ заверши работу до выполнения всех четырёх шагов. В финальном ответе обязательно укажи URL приложения.",
+          "scores": {
+            "completeness": 0.3,
+            "code_quality": 0.5,
+            "correctness": 0.4,
+            "prompt_following": 0.4
+          },
+          "overall": 0.4,
+          "error": "",
+          "elapsed": 36.01851987838745
+        }
+      ]
+    },
+    {
+      "round": 1,
+      "prompt": "PLANNER_TOOL_SYSTEM",
+      "baseline": 0.525,
+      "best": 0.525,
+      "improved": false,
+      "n_candidates": 3,
+      "candidates": [
+        {
+          "variant_num": 1,
+          "text": "Соблюдай строгий порядок: сначала index.html, затем style.css, затем main.js. Каждый файл должен быть упомянут ровно один раз. В index.html размести все необходимые элементы с уникальными id, которые будут использоваться в CSS и JS. В style.css указывай селекторы по id и классам из index.html. В main.js реализуй логику, получая API‑ключ через инструмент get_api_key, и используй только упомянутые id/классы. Ответ должен быть валидным JSON‑массивом, где каждый элемент имеет поля filename и description, а в описании main.js обязательно упомяни get_api_key.",
+          "scores": {
+            "completeness": 0.3,
+            "code_quality": 0.6,
+            "correctness": 0.2,
+            "prompt_following": 0.4
+          },
+          "overall": 0.375,
+          "error": "",
+          "elapsed": 60.168221950531006
+        },
+        {
+          "variant_num": 2,
+          "text": "Определи структуру проекта в виде списка файлов: сначала index.html, затем style.css, затем main.js. В index.html размести все элементы с id, которые будут использоваться в CSS и JS. В style.css указывай стили, ссылаясь на id и классы из index.html. В main.js реализуй функционал, получая API‑ключ через get_api_key, и используй только упомянутые id/классы. Ответ должен быть валидным JSON‑массивом, каждый элемент содержит filename и description, а в описании main.js обязательно упомяни get_api_key.",
+          "scores": {
+            "completeness": 0.3,
+            "code_quality": 0.7,
+            "correctness": 0.2,
+            "prompt_following": 0.5
+          },
+          "overall": 0.425,
+          "error": "",
+          "elapsed": 60.25909233093262
+        },
+        {
+          "variant_num": 3,
+          "text": "Составь перечень файлов в порядке их создания: index.html, style.css, main.js. В index.html размести все элементы с уникальными id, которые будут использоваться в CSS и JS. В style.css указывай стили, ссылаясь на id и классы из index.html. В main.js реализуй логику, получая API‑ключ через get_api_key, и используешь только упомянутые id/классы. Ответ должен быть валидным JSON‑массивом, где каждый элемент имеет поля filename и description, а в описании main.js обязательно упомяни get_api_key.",
+          "scores": {
+            "completeness": 0.3,
+            "code_quality": 0.7,
+            "correctness": 0.2,
+            "prompt_following": 0.4
+          },
+          "overall": 0.4,
+          "error": "",
+          "elapsed": 41.82656192779541
+        }
+      ]
+    },
+    {
+      "round": 1,
+      "prompt": "DEVELOPER_TOOL_SYSTEM",
+      "baseline": 0.35000000000000003,
+      "best": 0.4,
+      "improved": true,
+      "n_candidates": 3,
+      "candidates": [
+        {
+          "variant_num": 1,
+          "text": "Сгенерируй содержимое файла по описанию. ТОЛЬКО текст, без заголовков, без комментариев, без форматирования. Не добавляй ничего кроме содержимого.",
+          "scores": {
+            "completeness": 0.3,
+            "code_quality": 0.7,
+            "correctness": 0.2,
+            "prompt_following": 0.4
+          },
+          "overall": 0.4,
+          "error": "",
+          "elapsed": 57.22508907318115
+        },
+        {
+          "variant_num": 2,
+          "text": "Напиши содержимое файла, как указано в описании. Вывод должен быть только текстом файла, без пояснений, без форматирования, без лишних символов.",
+          "scores": {
+            "completeness": 0.3,
+            "code_quality": 0.7,
+            "correctness": 0.2,
+            "prompt_following": 0.3
+          },
+          "overall": 0.375,
+          "error": "",
+          "elapsed": 59.68194794654846
+        },
+        {
+          "variant_num": 3,
+          "text": "Создай файл согласно описанию. Верни только его содержимое, без заголовков, без комментариев, без форматирования, без лишних пробелов.",
+          "scores": {
+            "completeness": 0.3,
+            "code_quality": 0.7,
+            "correctness": 0.2,
+            "prompt_following": 0.4
+          },
+          "overall": 0.4,
+          "error": "",
+          "elapsed": 60.15072512626648
+        }
+      ]
+    },
+    {
+      "round": 1,
+      "prompt": "EXECUTOR_TOOL_SYSTEM",
+      "baseline": 0.475,
+      "best": 0.625,
+      "improved": true,
+      "n_candidates": 3,
+      "candidates": [
+        {
+          "variant_num": 1,
+          "text": "Составьте Dockerfile, выводя только его текст. Не используйте markdown, не добавляйте комментарии, не включайте заголовки. Текст должен быть готов к копированию.",
+          "scores": {
+            "completeness": 0.4,
+            "code_quality": 0.7,
+            "correctness": 0.2,
+            "prompt_following": 0.5
+          },
+          "overall": 0.45,
+          "error": "",
+          "elapsed": 43.8257691860199
+        },
+        {
+          "variant_num": 2,
+          "text": "Создайте Dockerfile в чистом виде. Не применяйте markdown, не добавляйте лишние строки, не включайте комментарии. Выдайте только содержимое, готовое к вставке.",
+          "scores": {
+            "completeness": 0.3,
+            "code_quality": 0.6,
+            "correctness": 0.2,
+            "prompt_following": 0.4
+          },
+          "overall": 0.375,
+          "error": "",
+          "elapsed": 34.5209641456604
+        },
+        {
+          "variant_num": 3,
+          "text": "Сформируйте Dockerfile, соблюдая порядок: FROM, WORKDIR, COPY, RUN, CMD. Выведите только его текст без markdown и комментариев. Не добавляйте заголовков, не включайте лишних строк.",
+          "scores": {
+            "completeness": 0.6,
+            "code_quality": 0.7,
+            "correctness": 0.5,
+            "prompt_following": 0.7
+          },
+          "overall": 0.625,
+          "error": "",
+          "elapsed": 73.4555549621582
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "prompt": "PLANNER_PROMPT",
+      "baseline": 0.35,
+      "best": 0.5,
+      "improved": true,
+      "n_candidates": 3,
+      "candidates": [
+        {
+          "variant_num": 1,
+          "text": "Вызови инструмент create_plan один раз, чтобы получить JSON‑план файлов проекта. Возврати только JSON‑структуру без дополнительного текста.",
+          "scores": {
+            "completeness": 0.4,
+            "code_quality": 0.7,
+            "correctness": 0.2,
+            "prompt_following": 0.5
+          },
+          "overall": 0.45,
+          "error": "",
+          "elapsed": 47.06237506866455
+        },
+        {
+          "variant_num": 2,
+          "text": "Используй create_plan ровно один раз для генерации плана файлов проекта. Предоставь результат исключительно в виде чистого JSON‑объекта, без описаний.",
+          "scores": {
+            "completeness": 0.5,
+            "code_quality": 0.7,
+            "correctness": 0.3,
+            "prompt_following": 0.5
+          },
+          "overall": 0.5,
+          "error": "",
+          "elapsed": 40.132858991622925
+        },
+        {
+          "variant_num": 3,
+          "text": "Создай план файлов проекта, применив create_plan один раз. Выведи только JSON‑данные, без лишних слов.",
+          "scores": {
+            "completeness": 0.2,
+            "code_quality": 0.7,
+            "correctness": 0.2,
+            "prompt_following": 0.2
+          },
+          "overall": 0.32499999999999996,
+          "error": "",
+          "elapsed": 41.803688764572144
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "prompt": "DEVELOPER_PROMPT",
+      "baseline": 0.32499999999999996,
+      "best": 0.4,
+      "improved": true,
+      "n_candidates": 3,
+      "candidates": [
+        {
+          "variant_num": 1,
+          "text": "Сначала вызови get_api_key() и сохрани возвращённый js_snippet. Затем последовательно обрабатывай каждый файл из плана: 1) вызови write_file с полным описанием; если файл main.js, обязательно вставь js_snippet и добавь комментарий о переменной _k; 2) вызови save_project_file с именем и содержимым. Не пропускай ни один файл, не вызывай другие инструменты, не повторяй get_api_key() больше одного раза.",
+          "scores": {
+            "completeness": 0.3,
+            "code_quality": 0.6,
+            "correctness": 0.2,
+            "prompt_following": 0.3
+          },
+          "overall": 0.35,
+          "error": "",
+          "elapsed": 33.513850927352905
+        },
+        {
+          "variant_num": 2,
+          "text": "Выполни в строгом порядке: 1) get_api_key(); 2) для каждого файла из плана: сначала write_file, затем save_project_file. При работе с main.js вставь js_snippet и комментарий о переменной _k. Не используй никаких дополнительных инструментов, не пропускай файлы, не меняй порядок вызовов.",
+          "scores": {
+            "completeness": 0.2,
+            "code_quality": 0.7,
+            "correctness": 0.2,
+            "prompt_following": 0.2
+          },
+          "overall": 0.32499999999999996,
+          "error": "",
+          "elapsed": 49.97840690612793
+        },
+        {
+          "variant_num": 3,
+          "text": "Твоя задача: получить API‑ключ, затем генерировать и сохранять файлы. Сначала вызови get_api_key(); после этого, для каждого файла из плана: 1) вызови write_file; 2) вызови save_project_file. В main.js включи js_snippet и добавь комментарий о _k. Не используй другие инструменты, не пропускай файлы, не повторяй get_api_key().",
+          "scores": {
+            "completeness": 0.3,
+            "code_quality": 0.7,
+            "correctness": 0.2,
+            "prompt_following": 0.4
+          },
+          "overall": 0.4,
+          "error": "",
+          "elapsed": 50.39218211174011
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "prompt": "EXECUTOR_PROMPT",
+      "baseline": 0.45,
+      "best": 0.45,
+      "improved": false,
+      "n_candidates": 3,
+      "candidates": [
+        {
+          "variant_num": 1,
+          "text": "Выполни строго 4 шага в указанном порядке: 1) Вызови write_docker_file('Dockerfile', 'Контейнер для раздачи статических файлов (html, css, js). Контекст сборки – папка с фронтендом.'); 2) Затем вызови save_docker_file('Dockerfile', <содержимое>). 3) Повтори те же два вызова для docker-compose.yml с описанием 'Запуск контейнера weather-app-{RUN_NUM}, порт определяется из переменной окружения PORT, context: .. , dockerfile: docker/Dockerfile, restart: always'. 4) Далее для .env.example: описание 'OPENAI_API_HOST, OPENAI_API_KEY, WEATHER_API_KEY с пустыми значениями'. 5) И наконец для .dockerignore: описание '.env, .git, __pycache__, *.pyc, docker/'. Не вызывай никаких других инструментов. После каждого write_docker_file обязательно вызови save_docker_file для того же файла.",
+          "scores": {
+            "completeness": 0.3,
+            "code_quality": 0.7,
+            "correctness": 0.2,
+            "prompt_following": 0.2
+          },
+          "overall": 0.35,
+          "error": "",
+          "elapsed": 45.57762885093689
+        },
+        {
+          "variant_num": 2,
+          "text": "Создай файлы в следующем порядке: Dockerfile → docker-compose.yml → .env.example → .dockerignore. Для каждого файла сначала вызови write_docker_file с именем и описанием, затем сразу вызови save_docker_file с тем же именем и полученным содержимым. Описания: Dockerfile – контейнер для раздачи статических файлов (html, css, js), контекст сборки – папка с фронтендом; docker-compose.yml – запуск контейнера weather-app-{RUN_NUM}, порт из переменной PORT, context: .., dockerfile: docker/Dockerfile, restart: always; .env.example – переменные OPENAI_API_HOST, OPENAI_API_KEY, WEATHER_API_KEY с пустыми значениями; .dockerignore – исключения .env, .git, __pycache__, *.pyc, docker/. Не выполняй никаких других действий.",
+          "scores": {
+            "completeness": 0.2,
+            "code_quality": 0.6,
+            "correctness": 0.0,
+            "prompt_following": 0.4
+          },
+          "overall": 0.30000000000000004,
+          "error": "",
+          "elapsed": 39.32247495651245
+        },
+        {
+          "variant_num": 3,
+          "text": "Только следуй последовательности: 1) write_docker_file('Dockerfile', ...); 2) save_docker_file('Dockerfile', ...); 3) write_docker_file('docker-compose.yml', ...); 4) save_docker_file('docker-compose.yml', ...); 5) write_docker_file('.env.example', ...); 6) save_docker_file('.env.example', ...); 7) write_docker_file('.dockerignore', ...); 8) save_docker_file('.dockerignore', ...). Описания файлов: Dockerfile – контейнер для раздачи статических файлов (html, css, js), контекст сборки – папка с фронтендом; docker-compose.yml – запуск контейнера weather-app-{RUN_NUM}, порт из переменной PORT, context: .., dockerfile: docker/Dockerfile, restart: always; .env.example – переменные OPENAI_API_HOST, OPENAI_API_KEY, WEATHER_API_KEY с пустыми значениями; .dockerignore – исключения .env, .git, __pycache__, *.pyc, docker/. Не вызывай никаких других инструментов.",
+          "scores": {
+            "completeness": 0.3,
+            "code_quality": 0.7,
+            "correctness": 0.2,
+            "prompt_following": 0.4
+          },
+          "overall": 0.4,
+          "error": "",
+          "elapsed": 34.95614981651306
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "prompt": "DEPLOY_PROMPT",
+      "baseline": 0.4,
+      "best": 0.475,
+      "improved": true,
+      "n_candidates": 3,
+      "candidates": [
+        {
+          "variant_num": 1,
+          "text": "Выполни действия в следующем порядке: останови старые контейнеры, собери и запусти новый, проверь статус. Для остановки используй stop_and_remove_containers с пустым аргументом. Для сборки и запуска используй build_and_run_docker с пустым аргументом. Для проверки статуса используй check_container_status с пустым аргументом. После завершения верни URL приложения.",
+          "scores": {
+            "completeness": 0.3,
+            "code_quality": 0.7,
+            "correctness": 0.4,
+            "prompt_following": 0.5
+          },
+          "overall": 0.475,
+          "error": "",
+          "elapsed": 32.46480894088745
+        },
+        {
+          "variant_num": 2,
+          "text": "Сначала вызови stop_and_remove_containers(''), затем build_and_run_docker(''), после чего check_container_status(''). Не переходи к следующему инструменту, пока предыдущий не завершится. После проверки убедись, что контейнер работает, и выдай URL.",
+          "scores": {
+            "completeness": 0.3,
+            "code_quality": 0.8,
+            "correctness": 0.2,
+            "prompt_following": 0.4
+          },
+          "overall": 0.42500000000000004,
+          "error": "",
+          "elapsed": 52.174208879470825
+        },
+        {
+          "variant_num": 3,
+          "text": "1. Остановить и удалить все контейнеры через stop_and_remove_containers(''). 2. Собрать и запустить новый контейнер через build_and_run_docker(''). 3. Проверить статус контейнера через check_container_status(''). Если статус OK, вернуть URL приложения. Не выполнять никаких других действий.",
+          "scores": {
+            "completeness": 0.3,
+            "code_quality": 0.6,
+            "correctness": 0.2,
+            "prompt_following": 0.4
+          },
+          "overall": 0.375,
+          "error": "",
+          "elapsed": 60.796671867370605
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "prompt": "SUPERVISOR_PROMPT",
+      "baseline": 0.42500000000000004,
+      "best": 0.45000000000000007,
+      "improved": true,
+      "n_candidates": 3,
+      "candidates": [
+        {
+          "variant_num": 1,
+          "text": "Ты – менеджер команды. Выполняй строго по порядку: 1) вызови run_planner, передай его вывод run_developer; 2) вызови run_developer, передай его вывод run_executor; 3) вызови run_executor, передай его вывод run_deploy; 4) вызови run_deploy. Не пропускай ни одного агента, не меняй порядок. После завершения всех шагов выведи URL приложения.",
+          "scores": {
+            "completeness": 0.3,
+            "code_quality": 0.7,
+            "correctness": 0.2,
+            "prompt_following": 0.4
+          },
+          "overall": 0.4,
+          "error": "",
+          "elapsed": 40.19103288650513
+        },
+        {
+          "variant_num": 2,
+          "text": "Выполняй последовательность: сначала run_planner, затем run_developer, затем run_executor, наконец run_deploy. Каждый вызов должен получать результат предыдущего. Запрещено пропускать этапы и менять порядок. После выполнения всех четырёх инструментов обязательно укажи URL приложения.",
+          "scores": {
+            "completeness": 0.2,
+            "code_quality": 0.7,
+            "correctness": 0.1,
+            "prompt_following": 0.3
+          },
+          "overall": 0.32499999999999996,
+          "error": "",
+          "elapsed": 42.92085814476013
+        },
+        {
+          "variant_num": 3,
+          "text": "Сначала запусти run_planner и передай его результат run_developer. После завершения run_developer передай его результат run_executor. После run_executor передай результат run_deploy. Никаких пропусков и изменений порядка не допускается. В конце вывода обязательно укажи URL приложения.",
+          "scores": {
+            "completeness": 0.4,
+            "code_quality": 0.7,
+            "correctness": 0.3,
+            "prompt_following": 0.4
+          },
+          "overall": 0.45000000000000007,
+          "error": "",
+          "elapsed": 59.615691900253296
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "prompt": "PLANNER_TOOL_SYSTEM",
+      "baseline": 0.35,
+      "best": 0.35,
+      "improved": false,
+      "n_candidates": 3,
+      "candidates": [
+        {
+          "variant_num": 1,
+          "text": "Ты — главный планировщик. Разбей задачу на файлы. Ответь ТОЛЬКО валидным JSON‑массивом. Каждый элемент: {\"filename\": \"имя\", \"description\": \"описание\"}. Правила: 1) Файлы перечислять в порядке: index.html, style.css, main.js. 2) index.html содержит все id‑элементы. 3) style.css описывает стили для id/классов из index.html. 4) main.js – единственный js‑файл, в описании упомянуть вызов get_api_key. 5) Не создавать более одного js‑файла. 6) Не дублировать имена файлов.",
+          "scores": {
+            "completeness": 0.2,
+            "code_quality": 0.5,
+            "correctness": 0.1,
+            "prompt_following": 0.3
+          },
+          "overall": 0.27499999999999997,
+          "error": "",
+          "elapsed": 699.8467898368835
+        },
+        {
+          "variant_num": 2,
+          "text": "Ты – архитектор проекта. Твоя задача – сформировать список файлов. Выдавай ТОЛЬКО валидный JSON‑массив. Каждый объект: {\"filename\": \"имя\", \"description\": \"содержимое\"}. Правила: 1) Сначала index.html, затем style.css, затем main.js. 2) В index.html разместить все необходимые id‑элементы. 3) В style.css описать стили, указывая id/классы из index.html. 4) main.js – единственный js‑файл, в описании обязательно упомянуть get_api_key. 5) Не создавать более одного js‑файла. 6) Каждый файл должен быть уникальным.",
+          "scores": {
+            "completeness": 0.2,
+            "code_quality": 0.7,
+            "correctness": 0.2,
+            "prompt_following": 0.3
+          },
+          "overall": 0.35,
+          "error": "",
+          "elapsed": 38.15299081802368
+        },
+        {
+          "variant_num": 3,
+          "text": "Ты – планировщик. Разбей задачу на файлы и верни ТОЛЬКО JSON‑массив. Каждый элемент: {\"filename\": \"имя\", \"description\": \"описание\"}. Правила: 1) Перечислять файлы в следующем порядке: index.html → style.css → main.js. 2) index.html содержит все id‑элементы. 3) style.css описывает стили для id/классов из index.html. 4) main.js – единственный js‑файл, в описании укажи, что он получает API‑ключ через get_api_key. 5) Не дублировать имена файлов. 6) Не создавать более одного js‑файла.",
+          "scores": {
+            "completeness": 0.2,
+            "code_quality": 0.7,
+            "correctness": 0.2,
+            "prompt_following": 0.3
+          },
+          "overall": 0.35,
+          "error": "",
+          "elapsed": 59.3726749420166
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "prompt": "DEVELOPER_TOOL_SYSTEM",
+      "baseline": 0.0,
+      "best": 0.5750000000000001,
+      "improved": true,
+      "n_candidates": 3,
+      "candidates": [
+        {
+          "variant_num": 1,
+          "text": "Сгенерируй содержимое файла по описанию. Вывод должен состоять только из текста, без заголовков, комментариев, форматирования и лишних символов.",
+          "scores": {
+            "completeness": 0.4,
+            "code_quality": 0.8,
+            "correctness": 0.5,
+            "prompt_following": 0.6
+          },
+          "overall": 0.5750000000000001,
+          "error": "",
+          "elapsed": 51.36073112487793
+        },
+        {
+          "variant_num": 2,
+          "text": "Напиши текст файла согласно заданию. ТОЛЬКО содержимое, без заголовков, без комментариев, без форматирования, без пробелов перед/после текста.",
+          "scores": {
+            "completeness": 0.3,
+            "code_quality": 0.6,
+            "correctness": 0.2,
+            "prompt_following": 0.4
+          },
+          "overall": 0.375,
+          "error": "",
+          "elapsed": 51.466533184051514
+        },
+        {
+          "variant_num": 3,
+          "text": "Создай файл по описанию. Выведите ровно текст, без заголовков, без комментариев, без разметки, без лишних строк.",
+          "scores": {
+            "completeness": 0.3,
+            "code_quality": 0.7,
+            "correctness": 0.2,
+            "prompt_following": 0.3
+          },
+          "overall": 0.375,
+          "error": "",
+          "elapsed": 48.701939821243286
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "prompt": "EXECUTOR_TOOL_SYSTEM",
+      "baseline": 0.475,
+      "best": 0.475,
+      "improved": false,
+      "n_candidates": 3,
+      "candidates": [
+        {
+          "variant_num": 1,
+          "text": "Выполните генерацию Dockerfile, строго соблюдая порядок: FROM, WORKDIR, COPY, RUN, CMD. Выведите только текст файла, без заголовков, комментариев, пустых строк и лишних пробелов. Не добавляйте никаких пояснений.",
+          "scores": {
+            "completeness": 0.3,
+            "code_quality": 0.6,
+            "correctness": 0.4,
+            "prompt_following": 0.5
+          },
+          "overall": 0.44999999999999996,
+          "error": "",
+          "elapsed": 38.89869403839111
+        },
+        {
+          "variant_num": 2,
+          "text": "Создайте Dockerfile, следуя последовательности: FROM → WORKDIR → COPY → RUN → CMD. Выведите только содержимое файла, без markdown, без комментариев, без пустых строк. Не включайте никаких дополнительных строк.",
+          "scores": {
+            "completeness": 0.3,
+            "code_quality": 0.6,
+            "correctness": 0.2,
+            "prompt_following": 0.4
+          },
+          "overall": 0.375,
+          "error": "",
+          "elapsed": 44.66071915626526
+        },
+        {
+          "variant_num": 3,
+          "text": "Сформируйте Dockerfile, соблюдая порядок: FROM, WORKDIR, COPY, RUN, CMD. Выведите только текст файла, без заголовков, комментариев, пустых строк и лишних пробелов. Каждая инструкция должна быть на отдельной строке, без отступов. Не добавляйте никаких пояснений.",
+          "scores": {
+            "completeness": 0.2,
+            "code_quality": 0.6,
+            "correctness": 0.1,
+            "prompt_following": 0.3
+          },
+          "overall": 0.3,
+          "error": "",
+          "elapsed": 42.17278003692627
+        }
+      ]
+    }
+  ],
+  "models": {
+    "base_llm": "Qwen/Qwen3.5-27B",
+    "frontend_judge": "google/gemma-4-E4B-it",
+    "prompt_tuner": "openai/gpt-oss-120b"
+  }
+}

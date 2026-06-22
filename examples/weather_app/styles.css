@@ -1,0 +1,38 @@
+#weather-container {
+  background-color: #ffffff;
+  border-radius: 16px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  padding: 24px;
+  max-width: 400px;
+  margin: 0 auto;
+  font-family: Arial, sans-serif;
+}
+
+#current-temp {
+  font-size: 48px;
+  font-weight: bold;
+  color: #333333;
+  margin: 16px 0;
+}
+
+#weather-icon {
+  width: 80px;
+  height: 80px;
+  display: block;
+  margin: 0 auto;
+}
+
+#forecast-list {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-top: 24px;
+  list-style: none;
+  padding: 0;
+}
+
+#forecast-list li {
+  text-align: center;
+  border-top: 1px solid #eeeeee;
+  padding-top: 12px;
+}

@@ -1,0 +1,14 @@
+{
+  "total_runs": 10,
+  "successful_runs": 7,
+  "failed_runs": 3,
+  "success_rate": 0.7,
+  "workers": 3,
+  "total_elapsed_sec": 2832.9,
+  "avg_duration_sec": 640.21,
+  "min_duration_sec": 4.7,
+  "max_duration_sec": 1250.4,
+  "failed_statuses": {
+    "crashed": 3
+  }
+}

@@ -1,0 +1,12 @@
+langchain
+langchain-openai
+langchain-core
+langgraph
+langgraph-supervisor
+mlflow
+python-dotenv
+selenium
+webdriver-manager
+pandas
+numpy
+matplotlib

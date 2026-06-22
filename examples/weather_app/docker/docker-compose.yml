@@ -1,0 +1,11 @@
+version: "3.9"
+
+services:
+  weather-app-01:
+    container_name: weather-app-01
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    ports:
+      - "8080:80"
+    restart: always

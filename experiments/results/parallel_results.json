@@ -1,0 +1,233 @@
+{
+  "total": 10,
+  "successful": 7,
+  "failed": 3,
+  "success_rate": 0.7,
+  "total_time_sec": 2832.9,
+  "workers": 3,
+  "base_port": 8000,
+  "models": {
+    "base_llm": "Qwen/Qwen3.5-27B",
+    "frontend_judge": "google/gemma-4-E4B-it",
+    "prompt_tuner": "openai/gpt-oss-120b"
+  },
+  "summary": {
+    "agent_timing_metric/mean": {
+      "avg": 0.2885714285714286,
+      "min": 0.0,
+      "max": 0.529,
+      "count": 7
+    },
+    "docker_build_assessment/mean": {
+      "avg": 0.6724285714285715,
+      "min": 0.65,
+      "max": 0.807,
+      "count": 7
+    },
+    "expert_code_review/mean": {
+      "avg": 0.5857142857142857,
+      "min": 0.5,
+      "max": 0.6,
+      "count": 7
+    },
+    "llm_architecture_assessment/mean": {
+      "avg": 0.28214285714285714,
+      "min": 0.2,
+      "max": 0.4,
+      "count": 7
+    },
+    "llm_functionality_check/mean": {
+      "avg": 0.5,
+      "min": 0.5,
+      "max": 0.5,
+      "count": 7
+    },
+    "llm_overall_assessment/mean": {
+      "avg": 0.4928571428571429,
+      "min": 0.45,
+      "max": 0.5,
+      "count": 7
+    },
+    "test_results_metric/mean": {
+      "avg": 1.0,
+      "min": 1.0,
+      "max": 1.0,
+      "count": 7
+    },
+    "webpage_quality_assessment/mean": {
+      "avg": 0.52,
+      "min": 0.5,
+      "max": 0.64,
+      "count": 7
+    }
+  },
+  "runs": [
+    {
+      "run": 1,
+      "status": "ok",
+      "metrics": {
+        "agent_timing_metric/mean": 0.0,
+        "test_results_metric/mean": 1.0,
+        "llm_architecture_assessment/mean": 0.2,
+        "docker_build_assessment/mean": 0.807,
+        "llm_overall_assessment/mean": 0.45,
+        "expert_code_review/mean": 0.5,
+        "webpage_quality_assessment/mean": 0.64,
+        "llm_functionality_check/mean": 0.5
+      },
+      "url": "http://localhost:8001",
+      "port": 8001,
+      "elapsed": 4.7
+    },
+    {
+      "run": 2,
+      "status": "crashed",
+      "port": 8002,
+      "elapsed": 692.9
+    },
+    {
+      "run": 3,
+      "status": "ok",
+      "metrics": {
+        "agent_timing_metric/mean": 0.394,
+        "test_results_metric/mean": 1.0,
+        "llm_architecture_assessment/mean": 0.25,
+        "docker_build_assessment/mean": 0.65,
+        "expert_code_review/mean": 0.6,
+        "llm_overall_assessment/mean": 0.5,
+        "llm_functionality_check/mean": 0.5,
+        "webpage_quality_assessment/mean": 0.5
+      },
+      "url": "http://localhost:8003",
+      "port": 8003,
+      "models": {
+        "base_llm": "Qwen/Qwen3.5-27B",
+        "frontend_judge": "google/gemma-4-E4B-it",
+        "prompt_tuner": "openai/gpt-oss-120b"
+      },
+      "elapsed": 588.1
+    },
+    {
+      "run": 4,
+      "status": "ok",
+      "metrics": {
+        "agent_timing_metric/mean": 0.529,
+        "test_results_metric/mean": 1.0,
+        "llm_architecture_assessment/mean": 0.25,
+        "docker_build_assessment/mean": 0.65,
+        "expert_code_review/mean": 0.6,
+        "webpage_quality_assessment/mean": 0.5,
+        "llm_overall_assessment/mean": 0.5,
+        "llm_functionality_check/mean": 0.5
+      },
+      "url": "http://localhost:8004",
+      "port": 8004,
+      "models": {
+        "base_llm": "Qwen/Qwen3.5-27B",
+        "frontend_judge": "google/gemma-4-E4B-it",
+        "prompt_tuner": "openai/gpt-oss-120b"
+      },
+      "elapsed": 482.7
+    },
+    {
+      "run": 5,
+      "status": "ok",
+      "metrics": {
+        "agent_timing_metric/mean": 0.477,
+        "test_results_metric/mean": 1.0,
+        "llm_architecture_assessment/mean": 0.4,
+        "docker_build_assessment/mean": 0.65,
+        "llm_overall_assessment/mean": 0.5,
+        "expert_code_review/mean": 0.6,
+        "webpage_quality_assessment/mean": 0.5,
+        "llm_functionality_check/mean": 0.5
+      },
+      "url": "http://localhost:8005",
+      "port": 8005,
+      "models": {
+        "base_llm": "Qwen/Qwen3.5-27B",
+        "frontend_judge": "google/gemma-4-E4B-it",
+        "prompt_tuner": "openai/gpt-oss-120b"
+      },
+      "elapsed": 501.1
+    },
+    {
+      "run": 6,
+      "status": "crashed",
+      "port": 8006,
+      "elapsed": 814.4
+    },
+    {
+      "run": 7,
+      "status": "ok",
+      "metrics": {
+        "agent_timing_metric/mean": 0.0,
+        "test_results_metric/mean": 1.0,
+        "llm_architecture_assessment/mean": 0.25,
+        "expert_code_review/mean": 0.6,
+        "docker_build_assessment/mean": 0.65,
+        "webpage_quality_assessment/mean": 0.5,
+        "llm_overall_assessment/mean": 0.5,
+        "llm_functionality_check/mean": 0.5
+      },
+      "url": "http://localhost:8007",
+      "port": 8007,
+      "models": {
+        "base_llm": "Qwen/Qwen3.5-27B",
+        "frontend_judge": "google/gemma-4-E4B-it",
+        "prompt_tuner": "openai/gpt-oss-120b"
+      },
+      "elapsed": 909.0
+    },
+    {
+      "run": 8,
+      "status": "ok",
+      "metrics": {
+        "agent_timing_metric/mean": 0.166,
+        "test_results_metric/mean": 1.0,
+        "llm_architecture_assessment/mean": 0.4,
+        "expert_code_review/mean": 0.6,
+        "webpage_quality_assessment/mean": 0.5,
+        "docker_build_assessment/mean": 0.65,
+        "llm_overall_assessment/mean": 0.5,
+        "llm_functionality_check/mean": 0.5
+      },
+      "url": "http://localhost:8008",
+      "port": 8008,
+      "models": {
+        "base_llm": "Qwen/Qwen3.5-27B",
+        "frontend_judge": "google/gemma-4-E4B-it",
+        "prompt_tuner": "openai/gpt-oss-120b"
+      },
+      "elapsed": 643.4
+    },
+    {
+      "run": 9,
+      "status": "crashed",
+      "port": 8009,
+      "elapsed": 1250.4
+    },
+    {
+      "run": 10,
+      "status": "ok",
+      "metrics": {
+        "agent_timing_metric/mean": 0.454,
+        "test_results_metric/mean": 1.0,
+        "llm_architecture_assessment/mean": 0.225,
+        "expert_code_review/mean": 0.6,
+        "docker_build_assessment/mean": 0.65,
+        "webpage_quality_assessment/mean": 0.5,
+        "llm_overall_assessment/mean": 0.5,
+        "llm_functionality_check/mean": 0.5
+      },
+      "url": "http://localhost:8010",
+      "port": 8010,
+      "models": {
+        "base_llm": "Qwen/Qwen3.5-27B",
+        "frontend_judge": "google/gemma-4-E4B-it",
+        "prompt_tuner": "openai/gpt-oss-120b"
+      },
+      "elapsed": 515.4
+    }
+  ]
+}
